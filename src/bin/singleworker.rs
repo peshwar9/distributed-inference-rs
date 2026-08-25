@@ -1,4 +1,4 @@
-// Engine - Maintain List of jobs, Maintain next Jobid, Maintain status of jobs, accept submission, provide status of jobs 
+// Engine - Maintain List of jobs, Maintain next Jobid, Maintain status of jobs, accept submission, provide status of jobs
 
 use std::collections::HashMap;
 
@@ -17,17 +17,21 @@ enum Status {
 struct Engine {
     jobs: Vec<Job>,
     next_id: JobId,
-    status: HashMap<JobId,Status>,
+    status: HashMap<JobId, Status>,
 }
 
 impl Engine {
     fn new() -> Self {
-        Engine {next_id: 0, jobs: Vec::new(), status: HashMap::new()}
+        Engine {
+            next_id: 0,
+            jobs: Vec::new(),
+            status: HashMap::new(),
+        }
     }
     fn submit(&mut self, payload: String) -> JobId {
         let id = self.next_id;
         self.next_id += 1;
-        self.jobs.push(Job {id, payload});
+        self.jobs.push(Job { id, payload });
         self.status.insert(id, Status::Queued);
         id
     }
@@ -38,15 +42,15 @@ impl Engine {
 
     fn run_one(&mut self) {
         if let Some(job) = self.jobs.pop() {
-            self.status.insert(job.id, Status::Done("processed".to_string()));
+            self.status
+                .insert(job.id, Status::Done("processed".to_string()));
         }
-
     }
 }
 
 fn main() {
     let mut engine = Engine::new();
-    let id  = engine.submit("hello".to_string());
+    let id = engine.submit("hello".to_string());
     println!("ID is: {}", id);
     println!("Status of job is: {:?}", engine.get_status(id));
     engine.run_one();
